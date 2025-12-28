@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant ChatBot</title>
+    <style>
+        body{
+            font-family: sans-serif;
+            max-width: 600px;
+            margin: auto;
+            padding: 2rem;
+        }
+        input, button{
+            padding: 0.5rem;
+            margin-top: 1rem;
+            width: 100%;
+
+        }
+        #chat{
+            white-space: pre-wrap;
+            margin-top: 1rem;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>Restaurant AI Assistant</h1>
+    <div id="chat"></div>
+    <input type="text" id="userInput" placeholder="Ask me: What's on the dinner menu?"/>
+    <button onclick="sendMessage()">Send</button>
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById("userInput").value.trim();
+            if (!input) return;
+            
+            const chatDiv = document.getElementById("chat");
+            chatDiv.innerText += `You: ${input}\n`;
+            
+            try {
+                const res = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ input })
+                });
+                
+                if (!res.ok) {
+                    throw new Error("Server error");
+                }
+                
+                const data = await res.json();
+                chatDiv.innerText += `Bot: ${data.output}\n\n`;
+            } catch (error) {
+                chatDiv.innerText += `Bot: Error - ${error.message}\n\n`;
+            }
+            
+            document.getElementById("userInput").value = "";
+        }
+        
+        // Allow Enter key to send message
+        document.getElementById("userInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
